@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMAI — Tracking</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}
+a{color:#38bdf8}h1{margin:0 0 8px}.card{background:#1e293b;border-radius:12px;padding:16px;margin:16px 0}
+.stats{display:flex;gap:16px;flex-wrap:wrap}.stat{font-size:28px;font-weight:700}.lbl{color:#94a3b8;font-size:13px}
+input,button{padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0}
+button{background:#0284c7;cursor:pointer;border:0}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #334155;vertical-align:top}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}.bar{background:#38bdf8;height:16px;min-width:2px;border-radius:3px}
+.day{width:110px;color:#94a3b8;font-size:13px}.foot{color:#94a3b8;text-align:center}
+</style>
+</head>
+<body>
+<p><a href="../">← Back to SMAI</a></p>
+<h1>SMAI — Tracking</h1>
+<div id="auth" class="card">
+<p>Sign in with a magic link to view visitor stats.</p>
+<input id="email" type="email" placeholder="you@example.com" autocomplete="email">
+<button id="send">Email me a sign-in link</button>
+<p id="msg"></p>
+</div>
+<div id="app" style="display:none">
+<button id="out">Sign out</button> <button id="reload">Reload</button>
+<div class="card stats">
+<div><div class="stat" id="s-total">–</div><div class="lbl">Total visits</div></div>
+<div><div class="stat" id="s-users">–</div><div class="lbl">Users</div></div>
+<div><div class="stat" id="s-pages">–</div><div class="lbl">Pages</div></div>
+<div><div class="stat" id="s-today">–</div><div class="lbl">Today</div></div>
+</div>
+<div class="card"><h2>Daily visits</h2><div id="daily"></div></div>
+<div class="card"><h2>Visits by page</h2><div id="bypage"></div></div>
+<div class="card"><h2>Visits by country</h2><div id="bycountry"></div></div>
+<div class="card"><h2>Visits</h2><table><thead><tr><th>User</th><th>Page</th><th>Where</th><th>IP</th><th>Time</th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<script>
+var SB="https://jjvqrvlkruzklsndvdhl.supabase.co";
+var KEY="sb_publishable_VKqu5Y-Bs3MtWCoDJQ9Rpw_0xCJPURy";
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+if(location.hash){
+ var h=new URLSearchParams(location.hash.slice(1));
+ if(h.get("access_token")){sessionStorage.setItem("smai-sb-token",h.get("access_token"));history.replaceState(null,"",location.pathname)}
+}
+var token=sessionStorage.getItem("smai-sb-token");
+document.getElementById("send").onclick=async function(){
+ var email=document.getElementById("email").value.trim();
+ var msg=document.getElementById("msg");
+ if(!email){msg.textContent="Enter your email.";return}
+ var r=await fetch(SB+"/auth/v1/otp?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{"apikey":KEY,"Content-Type":"application/json"},body:JSON.stringify({email:email,create_user:false})});
+ msg.textContent=r.ok?"Check your email for the sign-in link.":"Could not send link ("+r.status+").";
+};
+document.getElementById("out").onclick=function(){sessionStorage.removeItem("smai-sb-token");location.reload()};
+document.getElementById("reload").onclick=function(){load()};
+function counts(rows,key){var m={};rows.forEach(function(r){var k=key(r)||"(unknown)";m[k]=(m[k]||0)+1});return Object.entries(m).sort(function(a,b){return b[1]-a[1]})}
+function bars(el,entries){
+ var max=Math.max.apply(null,entries.map(function(e){return e[1]}).concat([1]));
+ el.innerHTML=entries.map(function(e){return '<div class="bar-row"><span class="day">'+esc(e[0])+'</span><span class="bar" style="width:'+Math.round(240*e[1]/max)+'px"></span><span>'+e[1]+'</span></div>'}).join("")||"No data";
+}
+async function load(){
+ var r=await fetch(SB+"/rest/v1/smai_visits?select=*&order=created_at.desc&limit=500",{headers:{"apikey":KEY,"Authorization":"Bearer "+token}});
+ if(!r.ok){document.getElementById("msg").textContent="Could not load visits ("+r.status+"). You may not be authorized.";return}
+ var rows=await r.json();
+ document.getElementById("auth").style.display="none";
+ document.getElementById("app").style.display="block";
+ var today=new Date().toDateString();
+ document.getElementById("s-total").textContent=rows.length;
+ document.getElementById("s-users").textContent=new Set(rows.map(function(r){return r.smai_user})).size;
+ document.getElementById("s-pages").textContent=new Set(rows.map(function(r){return r.page})).size;
+ document.getElementById("s-today").textContent=rows.filter(function(r){return new Date(r.created_at).toDateString()===today}).length;
+ var daily=counts(rows,function(r){return new Date(r.created_at).toISOString().slice(0,10)}).sort(function(a,b){return a[0]<b[0]?-1:1}).slice(-14);
+ bars(document.getElementById("daily"),daily);
+ bars(document.getElementById("bypage"),counts(rows,function(r){return r.page}));
+ bars(document.getElementById("bycountry"),counts(rows,function(r){var w=[r.city,r.region,r.country].filter(Boolean).join(", ");return w.split(", ").pop()}));
+ document.getElementById("rows").innerHTML=rows.map(function(r){
+  var where=[r.city,r.region,r.country].filter(Boolean).join(", ");
+  return "<tr><td>"+esc(r.smai_user)+"</td><td>"+esc(r.page)+"</td><td>"+esc(where)+(r.timezone?"<br><small>"+esc(r.timezone)+"</small>":"")+"</td><td>"+esc(r.ip)+"</td><td>"+esc(new Date(r.created_at).toLocaleString())+"</td></tr>"
+ }).join("");
+}
+if(token)load();
+</script>
+</body>
+</html>
