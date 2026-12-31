@@ -73,17 +73,17 @@ if(!res.ok)throw new Error(await res.text());
 render(await res.json());
 }catch(e){$('daily').innerHTML='<p>Could not load visits: '+esc(e.message)+'</p>';}
 }
-function isAdmin(){return sessionStorage.getItem('smai-user')==='admin';}
+function isAdmin(){return localStorage.getItem('smai-user')==='admin';}
 function showApp(){$('auth').style.display='none';$('app').style.display='block';load();}
 $('showPass').addEventListener('change',e=>{$('password').type=e.target.checked?'text':'password';});
 $('loginForm').addEventListener('submit',e=>{
 e.preventDefault();
 const u=$('username').value.trim(),p=$('password').value;
-if(u==='admin'&&p==='change-me'){sessionStorage.setItem('smai-user','admin');$('loginError').hidden=true;$('password').value='';showApp();}
+if(u==='admin'&&p==='change-me'){localStorage.setItem('smai-user','admin');$('loginError').hidden=true;$('password').value='';showApp();}
 else{$('loginError').hidden=false;}
 });
 $('reload').onclick=load;
-$('out').onclick=()=>{sessionStorage.removeItem('smai-user');$('app').style.display='none';$('auth').style.display='block';$('password').value='';};
+$('out').onclick=()=>{localStorage.removeItem('smai-user');$('app').style.display='none';$('auth').style.display='block';$('password').value='';};
 if(isAdmin())showApp();
 </script>
 </body>

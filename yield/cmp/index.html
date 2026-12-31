@@ -7,7 +7,7 @@
 <div class="card" style="margin-top:16px"><h2>About</h2><p class="note">Chemical-mechanical polishing; planarity, dishing and erosion control.</p></div>
 <div class="card" style="margin-top:16px"><h2>What to watch</h2><p class="note">Defect Pareto, tool-to-tool matching, chamber drift, SPC alarms, and lot disposition for CMP. Add real charts and data here.</p></div>
 <p class="foot">Illustrative yield data for layout only — not live fab data. <a href="../">Back to Yield</a> · <a href="../../">Back to SMAI home</a></p><button id="logout">Log out</button></main></div>
-<script>var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById('gate'),app=document.getElementById('app');function show(){gate.classList.add('hidden');app.classList.remove('hidden');}if(sessionStorage.getItem('smai-dash')==='1')show();document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]===p){sessionStorage.setItem('smai-dash','1');show();}else document.getElementById('err').textContent='Invalid username or password.';});document.getElementById('logout').addEventListener('click',function(){sessionStorage.removeItem('smai-dash');location.reload();});</script>
+<script>var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById('gate'),app=document.getElementById('app');function show(){gate.classList.add('hidden');app.classList.remove('hidden');}if(localStorage.getItem('smai-dash')==='1')show();document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]===p){localStorage.setItem('smai-dash','1');show();}else document.getElementById('err').textContent='Invalid username or password.';});document.getElementById('logout').addEventListener('click',function(){localStorage.removeItem('smai-dash');location.reload();});</script>
 <script>fetch("../data_yield.md",{cache:"no-store"}).then(function(r){return r.text();}).then(function(md){md.split(/\r?\n/).forEach(function(l){var c=l.split('|').map(function(x){return x.trim();});if(c[1]==='CMP'){document.getElementById('yieldVal').textContent=c[2];document.getElementById('lossVal').textContent=(100-parseFloat(c[2]))+'%';}});}).catch(function(){});</script></body></html>
 <p class="foot" id="visitor-count">Visitors to this page: …</p>
 <script>
@@ -30,7 +30,7 @@
       await fetch(SB + "/rest/v1/smai_visits", {
         method: "POST",
         headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
-        body: JSON.stringify({smai_user: sessionStorage.getItem("smai-user") || "guest", page: page,
+        body: JSON.stringify({smai_user: localStorage.getItem("smai-user") || "guest", page: page,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
           city: loc.city || null, region: loc.region || null, country: loc.country || null, ip: loc.ip || null})
       });

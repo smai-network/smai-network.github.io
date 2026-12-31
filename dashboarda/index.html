@@ -123,7 +123,7 @@
   var USERS = { "admin": "change-me", "view": "view" };
   var gate = document.getElementById("gate"), app = document.getElementById("app");
   function showApp() { gate.style.display = "none"; app.style.display = "block"; }
-  if (sessionStorage.getItem("smai-user")) showApp();
+  if (localStorage.getItem("smai-user")) showApp();
   document.getElementById("show").addEventListener("change", function (e) {
     document.getElementById("pass").type = e.target.checked ? "text" : "password";
   });
@@ -131,7 +131,7 @@
     var u = document.getElementById("user").value.trim();
     var p = document.getElementById("pass").value.trim();
     if (USERS[u] && USERS[u] === p) {
-      sessionStorage.setItem("smai-user", u);
+      localStorage.setItem("smai-user", u);
       document.getElementById("err").style.display = "none";
       showApp();
     } else {
@@ -141,7 +141,7 @@
   document.getElementById("login").addEventListener("click", login);
   document.getElementById("pass").addEventListener("keydown", function (e) { if (e.key === "Enter") login(); });
   document.getElementById("logout").addEventListener("click", function () {
-    sessionStorage.removeItem("smai-user");
+    localStorage.removeItem("smai-user");
     app.style.display = "none"; gate.style.display = "block";
   });
 </script>
@@ -191,7 +191,7 @@
       await fetch(SB + "/rest/v1/smai_visits", {
         method: "POST",
         headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
-        body: JSON.stringify({smai_user: sessionStorage.getItem("smai-user") || "guest", page: page,
+        body: JSON.stringify({smai_user: localStorage.getItem("smai-user") || "guest", page: page,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
           city: loc.city || null, region: loc.region || null, country: loc.country || null, ip: loc.ip || null})
       });

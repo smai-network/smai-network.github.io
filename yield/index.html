@@ -53,9 +53,9 @@ button{width:100%;margin-top:18px;padding:11px 12px;border:0;border-radius:9px;b
 <script>
 var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById('gate'),app=document.getElementById('app');
 function show(){gate.classList.add('hidden');app.classList.remove('hidden');}
-if(sessionStorage.getItem('smai-dash')==='1'){show();}
-document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]&&USERS[u]===p){sessionStorage.setItem('smai-dash','1');show();}else{document.getElementById('err').textContent='Invalid username or password.';}});
-document.getElementById('logout').addEventListener('click',function(){sessionStorage.removeItem('smai-dash');location.reload();});
+if(localStorage.getItem('smai-dash')==='1'){show();}
+document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]&&USERS[u]===p){localStorage.setItem('smai-dash','1');show();}else{document.getElementById('err').textContent='Invalid username or password.';}});
+document.getElementById('logout').addEventListener('click',function(){localStorage.removeItem('smai-dash');location.reload();});
 </script>
 <script>
 function mdRows(md,heading){var lines=md.split(/\r?\n/),rows=[],inSec=false;for(var i=0;i<lines.length;i++){var t=lines[i].trim();if(t.indexOf('## ')===0){inSec=(t.slice(3).trim()===heading);continue;}if(inSec&&t.charAt(0)==='|'&&t.indexOf('---')===-1){rows.push(t.replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();}));}}return rows;}
@@ -83,7 +83,7 @@ fetch("data_yield.md",{cache:"no-store"}).then(function(r){return r.text();}).th
       await fetch(SB + "/rest/v1/smai_visits", {
         method: "POST",
         headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
-        body: JSON.stringify({smai_user: sessionStorage.getItem("smai-user") || "guest", page: page,
+        body: JSON.stringify({smai_user: localStorage.getItem("smai-user") || "guest", page: page,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
           city: loc.city || null, region: loc.region || null, country: loc.country || null, ip: loc.ip || null})
       });

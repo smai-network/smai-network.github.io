@@ -106,15 +106,15 @@
   var USERS={"admin":"change-me","view":"view"};
   var gate=document.getElementById('gate'),app=document.getElementById('app');
   function show(){gate.classList.add('hidden');app.classList.remove('hidden');}
-  if(sessionStorage.getItem('smai-dash')==='1'){show();}
+  if(localStorage.getItem('smai-dash')==='1'){show();}
   document.getElementById('loginForm').addEventListener('submit',function(e){
     e.preventDefault();
     var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;
-    if(USERS[u]&&USERS[u]===p){sessionStorage.setItem('smai-dash','1');show();}
+    if(USERS[u]&&USERS[u]===p){localStorage.setItem('smai-dash','1');show();}
     else{document.getElementById('err').textContent='Invalid username or password.';}
   });
   document.getElementById('logout').addEventListener('click',function(){
-    sessionStorage.removeItem('smai-dash');location.reload();
+    localStorage.removeItem('smai-dash');location.reload();
   });
 </script>
 <script>
@@ -165,7 +165,7 @@
       await fetch(SB + "/rest/v1/smai_visits", {
         method: "POST",
         headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
-        body: JSON.stringify({smai_user: sessionStorage.getItem("smai-user") || "guest", page: page,
+        body: JSON.stringify({smai_user: localStorage.getItem("smai-user") || "guest", page: page,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
           city: loc.city || null, region: loc.region || null, country: loc.country || null, ip: loc.ip || null})
       });
