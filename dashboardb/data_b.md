@@ -9,7 +9,7 @@ Status must be one of: Done, In progress, Pending, Blocked.
 
 | Step | Lots1 | Lots2 | Lots3 | Lots4 | Lots5 |
 | --- | --- | --- | --- | --- | --- |
-| Lithography | Done | Done | Done | In progress | Pending |
+| Photo | Done | Done | Done | In progress | Pending |
 | Etch | Done | Done | In progress | Pending | Pending |
 | Deposition | Done | In progress | Pending | Pending | Pending |
 | Implant | Done | Done | Pending | Pending | Pending |
@@ -25,5 +25,5 @@ Status must be one of: Done, In progress, Pending, Blocked.
 | Lots1 | CMP | 62% | On track |
 | Lots2 | Deposition | 50% | On track |
 | Lots3 | Etch | 37% | On track |
-| Lots4 | Lithography | 25% | CMP blocked — pad change |
-| Lots5 | Lithography | 12% | Queued |
+| Lots4 | Photo | 25% | CMP blocked — pad change |
+| Lots5 | Photo | 12% | Queued |

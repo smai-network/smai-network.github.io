@@ -29,7 +29,7 @@ Yield % per lot and module.
 
 | Step | Yield |
 | --- | --- |
-| Lithography | 97% |
+| Photo | 97% |
 | Etch | 95% |
 | Deposition | 96% |
 | Implant | 98% |
