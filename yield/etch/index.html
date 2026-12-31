@@ -13,3 +13,43 @@
 <script>var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById('gate'),app=document.getElementById('app');function show(){gate.classList.add('hidden');app.classList.remove('hidden');}if(sessionStorage.getItem('smai-dash')==='1'){show();}document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]&&USERS[u]===p){sessionStorage.setItem('smai-dash','1');show();}else{document.getElementById('err').textContent='Invalid username or password.';}});document.getElementById('logout').addEventListener('click',function(){sessionStorage.removeItem('smai-dash');location.reload();});</script>
 <script>fetch("../data_yield.md",{cache:"no-store"}).then(function(r){return r.text();}).then(function(md){md.split(/\r?\n/).forEach(function(l){var c=l.split('|').map(function(x){return x.trim();});if(c[1]==='Etch'){document.getElementById('yieldVal').textContent=c[2];var v=parseFloat(c[2]);if(!isNaN(v)){document.getElementById('lossVal').textContent=(100-v)+'%';}}});}).catch(function(){});</script>
 </body></html>
+<p class="foot" id="visitor-count">Visitors to this page: …</p>
+<script>
+  (async function () {
+    var SB = "https://jjvqrvlkruzklsndvdhl.supabase.co";
+    var KEY = "sb_publishable_VKqu5Y-Bs3MtWCoDJQ9Rpw_0xCJPURy";
+    var page = location.pathname;
+    var loc = {};
+    try {
+      var r = await fetch("https://ipapi.co/json/");
+      if (r.ok) { var d = await r.json(); loc = {ip:d.ip, city:d.city, region:d.region, country:d.country_name}; }
+    } catch (e) {}
+    if (!loc.ip) {
+      try {
+        var r2 = await fetch("https://ipwho.is/");
+        if (r2.ok) { var d2 = await r2.json(); loc = {ip:d2.ip, city:d2.city, region:d2.region, country:d2.country}; }
+      } catch (e) {}
+    }
+    try {
+      await fetch(SB + "/rest/v1/smai_visits", {
+        method: "POST",
+        headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json", "Prefer": "return=minimal"},
+        body: JSON.stringify({smai_user: sessionStorage.getItem("smai-user") || "guest", page: page,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || "",
+          city: loc.city || null, region: loc.region || null, country: loc.country || null, ip: loc.ip || null})
+      });
+    } catch (e) {}
+    try {
+      var c = await fetch(SB + "/rest/v1/rpc/smai_visit_count", {
+        method: "POST",
+        headers: {"apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json"},
+        body: JSON.stringify({p: page})
+      });
+      if (c.ok) {
+        var n = await c.json();
+        var el = document.getElementById("visitor-count");
+        if (el) el.textContent = "Visitors to this page: " + n;
+      }
+    } catch (e) {}
+  })();
+</script>
