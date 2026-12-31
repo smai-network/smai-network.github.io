@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yield — SMAI</title>
+<meta name="description" content="SMAI Yield — illustrative yield by process step.">
+<style>
+:root{--bg:#0a0f1e;--card:#111a30;--line:#22304f;--txt:#e7edf7;--muted:#9fb0cc;--accent:#4da3ff;--green:#3ddc97;--amber:#ffcf5c;--red:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#16244a 0%,var(--bg) 60%);color:var(--txt);min-height:100vh}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.04em;font-size:22px}.logo span{color:var(--accent)}.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:22px}
+.card{background:linear-gradient(180deg,#131f3a,#0e1730);border:1px solid var(--line);border-radius:14px;padding:18px}.card h2{margin:0 0 12px;font-size:15px;letter-spacing:.03em}
+.note{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.5}.foot{color:var(--muted);font-size:12px;margin-top:26px;line-height:1.6}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.gate{max-width:380px;margin:80px auto;background:linear-gradient(180deg,#131f3a,#0e1730);border:1px solid var(--line);border-radius:14px;padding:26px}.gate h1{font-size:20px;margin:0 0 6px}.gate p{color:var(--muted);font-size:13px;line-height:1.5}
+label{display:block;font-size:12px;color:var(--muted);margin:14px 0 6px}input{width:100%;padding:11px 12px;border-radius:9px;border:1px solid var(--line);background:#0b1327;color:var(--txt);font-size:14px}
+button{width:100%;margin-top:18px;padding:11px 12px;border:0;border-radius:9px;background:var(--accent);color:#04122b;font-weight:800;font-size:14px;cursor:pointer}button:hover{filter:brightness(1.08)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}.hidden{display:none}
+.topmenu{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}.topmenu a{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#0e1730;color:var(--txt);font-size:13px}.topmenu a:hover{border-color:var(--accent);text-decoration:none}
+.bar-row{display:grid;grid-template-columns:130px 1fr 52px;align-items:center;gap:12px;margin:12px 0;font-size:13px}.bar{height:14px;background:#1b2742;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:999px}
+.tile{display:block;color:var(--txt)}.tile:hover{text-decoration:none;border-color:var(--accent)}.kpi{font-size:34px;font-weight:800}.kpi small{font-size:13px;color:var(--muted);font-weight:600}
+@media print{.topmenu,#logout{display:none}body{background:#fff;color:#111}.card{background:#fff;border-color:#ccc}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><div class="logo">Yield</div><div class="sub">Yield by process step · illustrative data</div></div><a href="../">← SMAI home</a></header>
+<nav class="topmenu"><a href="../">SMAI Home</a><a href="../dashboarda/">DashboardA</a><a href="../dashboardb/">DashboardB</a><a href="../yield/">Yield</a></nav>
+<section id="gate" class="gate"><h1>Yield sign in</h1><p>Enter your username and password to view this page.</p><form id="loginForm"><label for="user">Username</label><input id="user" autocomplete="username" required><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required><button type="submit">Sign in</button><div id="err" class="err" role="alert"></div></form></section>
+<main id="app" class="hidden">
+<div class="card" style="margin-top:22px"><h2>Yield by process step</h2>
+<div class="bar-row" data-step="Lithography"><a href="lithography/">Lithography</a><div class="bar"><i style="width:97%"></i></div><span class="val">97%</span></div>
+<div class="bar-row" data-step="Etch"><a href="etch/">Etch</a><div class="bar"><i style="width:95%"></i></div><span class="val">95%</span></div>
+<div class="bar-row" data-step="Deposition"><a href="deposition/">Deposition</a><div class="bar"><i style="width:96%"></i></div><span class="val">96%</span></div>
+<div class="bar-row" data-step="Implant"><a href="implant/">Implant</a><div class="bar"><i style="width:98%"></i></div><span class="val">98%</span></div>
+<div class="bar-row" data-step="CMP"><a href="cmp/">CMP</a><div class="bar"><i style="width:93%"></i></div><span class="val">93%</span></div>
+<div class="bar-row" data-step="Test"><a href="test/">Test</a><div class="bar"><i style="width:99%"></i></div><span class="val">99%</span></div>
+<p class="note">Yield per process step — illustrative data, fed by data_yield.md. Select a step for details.</p></div>
+<div class="grid">
+<a class="card tile" href="lithography/"><h2>Lithography</h2><div class="kpi" data-kpi="Lithography">97%</div><p class="note">Pattern transfer, overlay and CD control.</p></a>
+<a class="card tile" href="etch/"><h2>Etch</h2><div class="kpi" data-kpi="Etch">95%</div><p class="note">Profile and selectivity control.</p></a>
+<a class="card tile" href="deposition/"><h2>Deposition</h2><div class="kpi" data-kpi="Deposition">96%</div><p class="note">Thickness and uniformity control.</p></a>
+<a class="card tile" href="implant/"><h2>Implant</h2><div class="kpi" data-kpi="Implant">98%</div><p class="note">Dose and energy control.</p></a>
+<a class="card tile" href="cmp/"><h2>CMP</h2><div class="kpi" data-kpi="CMP">93%</div><p class="note">Planarity, dishing and erosion control.</p></a>
+<a class="card tile" href="test/"><h2>Test</h2><div class="kpi" data-kpi="Test">99%</div><p class="note">Binning and known-good-die screening.</p></a>
+</div>
+<p class="foot">Illustrative yield data for layout only — not live fab data. <a href="../">Back to SMAI home</a></p>
+<button id="logout" type="button">Log out</button>
+</main>
+</div>
+<script>
+var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById('gate'),app=document.getElementById('app');
+function show(){gate.classList.add('hidden');app.classList.remove('hidden');}
+if(sessionStorage.getItem('smai-dash')==='1'){show();}
+document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();var u=document.getElementById('user').value.trim(),p=document.getElementById('pass').value;if(USERS[u]&&USERS[u]===p){sessionStorage.setItem('smai-dash','1');show();}else{document.getElementById('err').textContent='Invalid username or password.';}});
+document.getElementById('logout').addEventListener('click',function(){sessionStorage.removeItem('smai-dash');location.reload();});
+</script>
+<script>
+function mdRows(md,heading){var lines=md.split(/\r?\n/),rows=[],inSec=false;for(var i=0;i<lines.length;i++){var t=lines[i].trim();if(t.indexOf('## ')===0){inSec=(t.slice(3).trim()===heading);continue;}if(inSec&&t.charAt(0)==='|'&&t.indexOf('---')===-1){rows.push(t.replace(/^\|/,'').replace(/\|$/,'').split('|').map(function(c){return c.trim();}));}}return rows;}
+fetch("data_yield.md",{cache:"no-store"}).then(function(r){return r.text();}).then(function(md){mdRows(md,'Yield by process step').slice(1).forEach(function(r){var step=r[0],val=r[1];var row=document.querySelector('[data-step="'+step+'"]');if(row){row.querySelector('.bar i').style.width=val;row.querySelector('.val').textContent=val;}var kpi=document.querySelector('[data-kpi="'+step+'"]');if(kpi){kpi.textContent=val;}});}).catch(function(){});
+</script>
+</body>
+</html>
