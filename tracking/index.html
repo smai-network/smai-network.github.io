@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>SMAI — Tracking</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0 auto;padding:24px;max-width:1000px;line-height:1.5}
+a{color:#38bdf8}h1{margin:0 0 8px}.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:16px;margin:16px 0}
+.stats{display:flex;gap:16px;flex-wrap:wrap}.stat{flex:1;min-width:140px}.stat b{font-size:28px;display:block}
+input,button{padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font:inherit}
+button{background:#0284c7;cursor:pointer;border:0}button:hover{background:#0369a1}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid #334155;vertical-align:top;word-break:break-word}
+.bar-row{display:flex;align-items:center;gap:8px;margin:4px 0}.bar{background:#38bdf8;height:14px;border-radius:4px;min-width:2px}
+.day{width:110px;color:#94a3b8;font-size:13px}.foot{color:#94a3b8;font-size:13px}
+.login-card{max-width:380px;margin:24px auto}.login-card label{display:block;margin:12px 0 4px}.login-card input[type=text],.login-card input[type=password]{width:100%;box-sizing:border-box}.login-card button{width:100%;margin-top:16px}.show-pass{display:flex;align-items:center;gap:8px;margin-top:12px}.show-pass label{margin:0}.error{color:#f87171}
+</style>
+</head>
+<body>
+<p><a href="../">← Back to SMAI</a></p>
+<h1>SMAI — Tracking</h1>
+<div id="auth" class="card login-card">
+<h2>Admin sign in</h2>
+<form id="loginForm">
+<label for="username">Username</label>
+<input id="username" type="text" autocomplete="username" required>
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<div class="show-pass"><input type="checkbox" id="showPass"><label for="showPass">Show password</label></div>
+<p id="loginError" class="error" hidden>Invalid username or password.</p>
+<button type="submit">Sign in</button>
+</form>
+</div>
+<div id="app" style="display:none">
+<button id="out">Sign out</button> <button id="reload">Refresh</button>
+<div class="stats">
+<div class="card stat">Total visits<b id="total">–</b></div>
+<div class="card stat">Unique visitors<b id="uniq">–</b></div>
+<div class="card stat">Today<b id="today">–</b></div>
+<div class="card stat">Last 7 days<b id="week">–</b></div>
+</div>
+<div class="card"><h2>Visits per day</h2><div id="daily"></div></div>
+<div class="card"><h2>By page</h2><div id="pages"></div></div>
+<div class="card"><h2>By country</h2><div id="countries"></div></div>
+<div class="card"><h2>Recent visits</h2><div style="overflow:auto"><table><thead><tr><th>When</th><th>Page</th><th>Country / City</th><th>Referrer</th><th>Device</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<p class="foot">Showing up to the 500 most recent visits. Visitor IDs are random per-browser values; no names or emails are collected.</p>
+</div>
+<script>
+const SB='https://czfyzzzpjcedjpddmtag.supabase.co';
+const KEY='sb_publishable_7_iOOa79lG4C0jOoeKjACQ_c2YyouPa';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(ts){return new Date(ts).toLocaleString();}
+function render(rows){
+$('total').textContent=rows.length;
+$('uniq').textContent=new Set(rows.map(r=>r.visitor_id)).size;
+const now=new Date(),startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+$('today').textContent=rows.filter(r=>new Date(r.created_at)>=startToday).length;
+$('week').textContent=rows.filter(r=>Date.now()-new Date(r.created_at)<7*864e5).length;
+const byDay={};rows.forEach(r=>{const d=new Date(r.created_at).toLocaleDateString();byDay[d]=(byDay[d]||0)+1;});
+const days=Object.entries(byDay).slice(0,14),maxD=Math.max(1,...days.map(d=>d[1]));
+$('daily').innerHTML=days.map(([d,n])=>`<div class="bar-row"><span class="day">${esc(d)}</span><span class="bar" style="width:${Math.round(n/maxD*300)}px"></span><b>${n}</b></div>`).join('')||'<p>No visits yet.</p>';
+const countBy=k=>{const m={};rows.forEach(r=>{const v=r[k]||'—';m[v]=(m[v]||0)+1;});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+const list=(el,items)=>{$(el).innerHTML=items.map(([v,n])=>`<div class="bar-row"><span style="flex:1">${esc(v)}</span><b>${n}</b></div>`).join('')||'<p>—</p>';};
+list('pages',countBy('page'));list('countries',countBy('country'));
+$('rows').innerHTML=rows.slice(0,100).map(r=>`<tr><td>${esc(fmt(r.created_at))}</td><td>${esc(r.page)}</td><td>${esc([r.country,r.city].filter(Boolean).join(' / ')||'—')}</td><td>${esc(r.referrer||'direct')}</td><td>${esc(r.user_agent||'')}</td></tr>`).join('');
+}
+async function load(){
+try{
+const res=await fetch(SB+'/rest/v1/smai_visits?select=*&order=created_at.desc&limit=500',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});
+if(!res.ok)throw new Error(await res.text());
+render(await res.json());
+}catch(e){$('daily').innerHTML='<p>Could not load visits: '+esc(e.message)+'</p>';}
+}
+function isAdmin(){return sessionStorage.getItem('smai-user')==='admin';}
+function showApp(){$('auth').style.display='none';$('app').style.display='block';load();}
+$('showPass').addEventListener('change',e=>{$('password').type=e.target.checked?'text':'password';});
+$('loginForm').addEventListener('submit',e=>{
+e.preventDefault();
+const u=$('username').value.trim(),p=$('password').value;
+if(u==='admin'&&p==='change-me'){sessionStorage.setItem('smai-user','admin');$('loginError').hidden=true;$('password').value='';showApp();}
+else{$('loginError').hidden=false;}
+});
+$('reload').onclick=load;
+$('out').onclick=()=>{sessionStorage.removeItem('smai-user');$('app').style.display='none';$('auth').style.display='block';$('password').value='';};
+if(isAdmin())showApp();
+</script>
+</body>
+</html>
