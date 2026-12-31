@@ -1,34 +1,42 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SMAI — Process Back End</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f6f8fa;color:#1f2328}
-#gate{position:fixed;inset:0;background:#f6f8fa;display:flex;align-items:center;justify-content:center;z-index:10}.gate-card{background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:40px;width:340px;text-align:center;box-shadow:0 8px 24px rgba(140,149,159,.2)}.gate-card .logo{font-size:32px;font-weight:800;letter-spacing:2px;color:#0969da}.gate-card .sub{color:#57606a;font-size:14px;margin:6px 0 24px}.gate-card input{width:100%;padding:10px 12px;margin-bottom:12px;border:1px solid #d0d7de;border-radius:6px;font-size:15px}.gate-card button{width:100%;padding:10px;background:#1f883d;color:#fff;border:none;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer}.gate-card button:hover{background:#1a7f37}#gate-error{color:#cf222e;font-size:14px;margin-top:12px;display:none}#app{display:none}
-header{background:#24292f;color:#fff;padding:16px 32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header .logo{font-size:22px;font-weight:800;letter-spacing:2px}header .logo span{color:#58a6ff}nav a{color:#fff;text-decoration:none;margin-left:20px;font-size:15px}nav a:hover{text-decoration:underline}main{max-width:1100px;margin:40px auto;padding:0 24px}h1{font-size:28px;margin-bottom:8px}.lead{color:#57606a;margin-bottom:28px}.card{background:#fff;border:1px solid #d0d7de;border-radius:12px;padding:24px;margin-bottom:24px}.card h2{font-size:18px;margin-bottom:16px}table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #d8dee4}th{color:#57606a;font-size:13px;text-transform:uppercase;letter-spacing:.5px}th.small,td.small{width:90px;text-align:center}.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600}.done{background:#dafbe1;color:#116329}.progress{background:#fff8c5;color:#7d4e00}.pending{background:#eaeef2;color:#57606a}.blocked{background:#ffebe9;color:#cf222e}.back{color:#0969da;text-decoration:none;font-size:15px}.back:hover{text-decoration:underline}footer{text-align:center;color:#57606a;font-size:13px;padding:24px}
-</style>
-</head>
-<body>
-<div id="gate"><div class="gate-card"><div class="logo">SMAI</div><div class="sub">Process Back End — sign in to continue</div><form id="gate-form"><input id="gate-user" type="text" placeholder="Username" autocomplete="username" required><input id="gate-pass" type="password" placeholder="Password" autocomplete="current-password" required><button type="submit">Sign in</button></form><div id="gate-error">Invalid username or password.</div></div></div>
-<div id="app">
-<header><div class="logo">SMAI <span>Process</span></div><nav><a href="../../">Home</a><a href="../../dashboarda/">DashboardA</a><a href="../../dashboardb/">DashboardB</a><a href="../../yield/">Yield</a><a href="../../process/">Process</a></nav></header>
-<main>
-<h1>Back End</h1>
-<p class="lead">Test and Packaging. Illustrative lot status.</p>
-<div class="card"><h2>Lot Status — Back</h2><table><thead><tr><th>Lot</th><th class="small">Back</th></tr></thead><tbody>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Process Back End — SMAI</title><style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#2f81f7;--good:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+.wrap{max-width:980px;margin:0 auto;padding:28px 20px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:800;letter-spacing:.4px}.logo span{color:var(--accent)}.sub{color:var(--muted);margin-top:4px}
+.topmenu{position:relative}.topmenu summary{list-style:none;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700}.topmenu summary::-webkit-details-marker{display:none}
+.topmenu nav{position:absolute;right:0;top:calc(100% + 8px);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:190px;z-index:20;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.topmenu nav a{display:block;color:var(--text);text-decoration:none;padding:9px 11px;border-radius:9px}.topmenu nav a:hover{background:#21262d}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-top:22px}
+.gate{max-width:420px;margin:48px auto}.gate h1{margin:0 0 8px;font-size:24px}.gate p{color:var(--muted);line-height:1.5}
+label{display:block;margin:14px 0 6px;color:var(--muted);font-size:14px}input{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1117;color:var(--text);font-size:16px}
+button{width:100%;margin-top:18px;padding:12px;border:0;border-radius:10px;background:var(--accent);color:white;font-weight:700;font-size:16px;cursor:pointer}
+.err{color:var(--bad);min-height:20px;margin-top:10px}.foot{margin-top:28px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+th.small,td.small{width:90px;text-align:center}.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.done{background:rgba(63,185,80,.15);color:var(--good)}.progress{background:rgba(210,153,34,.15);color:var(--warn)}.pending{background:#21262d;color:var(--muted)}.blocked{background:rgba(248,81,73,.15);color:var(--bad)}
+.back{color:var(--accent);text-decoration:none;display:inline-block;margin-top:18px}
+</style></head><body><div class="wrap">
+<header><div><div class="logo">SMAI <span>Process</span></div><div class="sub">Back End · illustrative data</div></div>
+<details class="topmenu"><summary>☰ Menu</summary><nav><a href="../../">Home</a><a href="../../dashboarda/">DashboardA</a><a href="../../dashboardb/">DashboardB</a><a href="../../yield/">Yield</a><a href="../../process/">Process</a></nav></details></header>
+<section id="gate" class="card gate"><h1>Sign in</h1><p>Use your SMAI username and password to view Process Back End.</p><form id="loginForm"><label for="u">Username</label><input id="u" autocomplete="username" required><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" required><button>Sign in</button><div id="err" class="err"></div></form></section>
+<main id="app" hidden>
+<section class="card"><h2>Back End</h2><p style="color:var(--muted)">Test and Packaging.</p><table><thead><tr><th>Lot</th><th class="small">Back</th></tr></thead><tbody>
 <tr><td>Lots1</td><td class="small"><span class="pill progress">In progress</span></td></tr>
 <tr><td>Lots2</td><td class="small"><span class="pill pending">Pending</span></td></tr>
 <tr><td>Lots3</td><td class="small"><span class="pill done">Done</span></td></tr>
 <tr><td>Lots4</td><td class="small"><span class="pill pending">Pending</span></td></tr>
 <tr><td>Lots5</td><td class="small"><span class="pill blocked">Blocked</span></td></tr>
-</tbody></table></div>
+</tbody></table></section>
 <a class="back" href="../">← Back to Process</a>
-</main>
-<footer>SMAI Network · Process Back End · <span id="visit-count">Visitors: …</span></footer>
-</div>
-<script>(function(){var USERS={"admin":"change-me","view":"view"};var gate=document.getElementById("gate"),app=document.getElementById("app");function show(){gate.style.display="none";app.style.display="block";}if(sessionStorage.getItem("smai-user")){show();}document.getElementById("gate-form").addEventListener("submit",function(e){e.preventDefault();var u=document.getElementById("gate-user").value.trim();var p=document.getElementById("gate-pass").value;if(USERS[u]&&USERS[u]===p){sessionStorage.setItem("smai-user",u);localStorage.setItem("smai-user",u);show();}else{document.getElementById("gate-error").style.display="block";}});})();</script>
-<script>(function(){var SUPABASE_URL="https://czfyzzzpjcedjpddmtag.supabase.co";var SUPABASE_KEY="sb_publishable_TY9cjc1P9d0N8l1H6NfVhA_YWU9nY9Y";var headers={"apikey":SUPABASE_KEY,"Authorization":"Bearer "+SUPABASE_KEY,"Content-Type":"application/json"};var vid=localStorage.getItem("smai-visitor");if(!vid){vid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"v"+Date.now()+"-"+Math.random().toString(36).slice(2);localStorage.setItem("smai-visitor",vid);}fetch(SUPABASE_URL+"/rest/v1/smai_visits",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},headers),body:JSON.stringify({path:location.pathname,visitor_id:vid,username:localStorage.getItem("smai-user"),user_agent:navigator.userAgent,referrer:document.referrer||null})}).catch(function(){});fetch(SUPABASE_URL+"/rest/v1/rpc/smai_visit_count",{method:"POST",headers:headers,body:"{}"}).then(function(r){return r.json();}).then(function(n){var el=document.getElementById("visit-count");if(el&&typeof n==="number")el.textContent="Visitors: "+n.toLocaleString();}).catch(function(){});})();</script>
-</body>
-</html>
+<div class="foot"><span>SMAI Network</span><span id="visit-count">Visitors: …</span><a href="#" id="logout" style="color:var(--muted)">Sign out</a></div>
+</main></div>
+<script>
+const USERS={admin:'change-me',view:'view'};const gate=document.getElementById('gate'),app=document.getElementById('app');
+function show(){gate.hidden=true;app.hidden=false}
+if(localStorage.getItem('smai-user'))show();
+document.getElementById('loginForm').addEventListener('submit',e=>{e.preventDefault();const u=document.getElementById('u').value.trim(),p=document.getElementById('p').value;if(USERS[u]&&USERS[u]===p){localStorage.setItem('smai-user',u);show()}else document.getElementById('err').textContent='Invalid username or password.'});
+document.getElementById('logout').addEventListener('click',e=>{e.preventDefault();localStorage.removeItem('smai-user');location.reload()});
+</script>
+<script>
+(()=>{const U='https://czfyzzzpjcedjpddmtag.supabase.co',K='sb_publishable_7_iOOa79lG4C0jOoeKjACQ_c2YyouPa',H={apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'};fetch(U+'/rest/v1/smai_visits',{method:'POST',headers:{...H,Prefer:'return=minimal'},body:JSON.stringify({smai_user:localStorage.getItem('smai-user')||'guest',page:location.pathname})}).catch(()=>{});fetch(U+'/rest/v1/rpc/smai_visit_count',{method:'POST',headers:H,body:JSON.stringify({p:location.pathname})}).then(r=>r.json()).then(n=>{const e=document.getElementById('visit-count');if(e)e.textContent='Visitors: '+Number(n).toLocaleString()}).catch(()=>{})})();
+</script></body></html>
