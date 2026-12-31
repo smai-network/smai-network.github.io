@@ -38,10 +38,25 @@
   .logout { width: auto; padding: 8px 16px; font-size: 14px; background: #1e293b; color: #e6edf3; }
   a { color: #2dd4bf; }
   #app { display: none; }
+  .topmenu { position: sticky; top: 0; z-index: 50; background: #0b1220; border-bottom: 1px solid #1e293b; margin: -36px -20px 24px; padding: 10px 20px; }
+  .topmenu summary { cursor: pointer; font-weight: 700; color: #2dd4bf; list-style: none; padding: 6px 0; }
+  .topmenu summary::-webkit-details-marker { display: none; }
+  .topmenu nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 0 6px; }
+  .topmenu nav a { color: #e6edf3; text-decoration: none; background: #111a2e; border: 1px solid #1e293b; border-radius: 999px; padding: 8px 16px; font-size: 14px; }
+  .topmenu nav a:hover { border-color: #2dd4bf; color: #2dd4bf; }
+  @media print { .topmenu { display: none !important; } body { background: #fff; color: #000; } }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <details class="topmenu" open>
+    <summary>☰ Menu</summary>
+    <nav>
+      <a href="../">SMAI Home</a>
+      <a href="../dashboarda/">DashboardA</a>
+      <a href="../dashboarda/data.md">Data (data.md)</a>
+    </nav>
+  </details>
   <div class="logo">Dashboard<span>A</span></div>
   <div class="sub">SMAI — Smart Manufacturing &amp; Artificial Intelligence</div>
   <div id="gate" class="card">
