@@ -129,5 +129,29 @@
     app.style.display = "none"; gate.style.display = "block";
   });
 </script>
+<script>
+  function mdRows(text, heading) {
+    var part = text.split(/^## /m).find(function (x) { return x.indexOf(heading) === 0; }) || "";
+    return part.split("\n").filter(function (l) { return /^\|/.test(l.trim()); })
+      .map(function (l) { return l.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }); })
+      .filter(function (r) { return !/^[-:\s]+$/.test(r[0]); }).slice(1);
+  }
+  fetch("data.md", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+    var lots = mdRows(t, "Lots by module");
+    var tables = document.querySelectorAll("table");
+    lots.forEach(function (row, i) {
+      var tr = tables[1] && tables[1].rows[i + 1];
+      if (!tr) return;
+      row.forEach(function (cell, j) { if (tr.cells[j]) tr.cells[j].textContent = cell; });
+    });
+    var kpis = mdRows(t, "KPI");
+    document.querySelectorAll(".kpi").forEach(function (el, i) {
+      if (!kpis[i]) return;
+      el.querySelector(".v").textContent = kpis[i][1];
+      el.querySelector(".l").textContent = kpis[i][0];
+      el.querySelector(".d").textContent = kpis[i][2];
+    });
+  }).catch(function () {});
+</script>
 </body>
 </html>
