@@ -54,8 +54,9 @@
     <nav>
       <a href="../">SMAI Home</a>
       <a href="../dashboarda/">DashboardA</a>
-      <a href="../dashboarda/data.md">Data (data.md)</a>
-    </nav>
+      <a href="../dashboardb/">DashboardB</a>
+      <a href="../yield/">Yield</a>
+        </nav>
   </details>
   <div class="logo">Dashboard<span>A</span></div>
   <div class="sub">SMAI — Smart Manufacturing &amp; Artificial Intelligence</div>
@@ -151,7 +152,7 @@
       .map(function (l) { return l.trim().replace(/^\||\|$/g, "").split("|").map(function (c) { return c.trim(); }); })
       .filter(function (r) { return !/^[-:\s]+$/.test(r[0]); }).slice(1);
   }
-  fetch("data.md", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+  fetch("data_a.md", { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
     var lots = mdRows(t, "Lots by module");
     var tables = document.querySelectorAll("table");
     lots.forEach(function (row, i) {
