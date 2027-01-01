@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LangGraph — SMAI Network</title>
+<style>
+:root{--bg:#0b1220;--card:#111a2e;--line:#1e293b;--ink:#e6edf3;--mut:#94a3b8;--acc:#2dd4bf}
+body.light{--bg:#fff;--card:#f3f4f6;--line:#d1d5db;--ink:#111827;--mut:#4b5563;--acc:#1d4ed8}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+.menu{position:sticky;top:0;z-index:50;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 14px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px}
+.menu a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.menu a:hover{color:var(--acc);border-color:var(--acc)}
+.menu .sp{flex:1}
+.menu button{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:4px 10px;cursor:pointer}
+main{max-width:880px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:34px;margin:6px 0}
+h2{margin-top:38px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.lead{color:var(--mut);font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;overflow-x:auto;font-size:13.5px}
+table{border-collapse:collapse;width:100%;margin:12px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--card)}
+.tag{border:1px solid var(--acc);color:var(--acc);border-radius:999px;padding:0 10px;font-size:12px}
+#gate{max-width:420px;margin:70px auto;padding:24px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+#gate label{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+#gate input[type=text],#gate input[type=password]{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:16px}
+#gate button{width:100%;padding:13px;margin-top:18px;border:0;border-radius:9px;background:var(--acc);font-weight:700;cursor:pointer}
+#err{color:#f87171;display:none}
+.foot{color:var(--mut);font-size:13px;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<nav class="menu">
+<a href="../">SMAI Home</a><a href="../dashboarda/">DashboardA</a><a href="../dashboardb/">DashboardB</a><a href="../yield/">Yield</a><a href="../process/">Process</a>
+<span class="sp"></span>
+<button id="themeBtn" title="Toggle theme" aria-label="Toggle theme">☾</button>
+<button id="logout" title="Log out" aria-label="Log out">⏻</button>
+</nav>
+<div id="gate">
+<h2 style="border:0;margin-top:0">Sign in</h2>
+<p>This page is password protected.</p>
+<label for="user">Username</label>
+<input id="user" type="text" autocomplete="username" placeholder="admin">
+<label for="pass">Password</label>
+<input id="pass" type="password" autocomplete="current-password" placeholder="Password">
+<label><input id="show" type="checkbox"> Show password</label>
+<button id="login">Log in</button>
+<p id="err">Wrong username or password. Try again.</p>
+</div>
+<main id="app" hidden>
+<span class="tag">Hidden page · noindex</span>
+<h1>LangGraph</h1>
+<p class="lead">A low-level orchestration framework for building stateful, long-running agents as graphs — where control flow is explicit, inspectable, and resumable, instead of hidden inside one big prompt or a fragile while-loop.</p>
+<h2>What it is</h2>
+<p>LangGraph (from the LangChain team) models an agent or workflow as a <strong>directed graph</strong>: steps are nodes, transitions are edges, and a shared <strong>state</strong> object flows through them. Unlike a linear chain (A → B → C), a graph can <strong>branch, loop back, pause, and resume</strong> — exactly what real agents need when they call tools, check results, retry, or ask a human. It is deliberately low-level: you bring your own model, tools, and prompts; LangGraph supplies the runtime — execution, persistence, streaming, and interruption.</p>
+<div class="grid">
+<div class="card"><h3>Good fit</h3><p>Multi-step agents, tool-using loops, approval workflows, long-running or resumable tasks, anything that must survive a restart mid-run.</p></div>
+<div class="card"><h3>Overkill</h3><p>One-shot prompts, simple RAG question-answering, or a fixed linear pipeline with no branching — a plain function or chain is simpler.</p></div>
+</div>
+<h2>Agents, loops, and state — explained</h2>
+<p><strong>Agent:</strong> a system that repeatedly decides its next action based on observations, rather than following a fixed script. <strong>Loop:</strong> the reason → act → observe cycle: the model reasons, calls a tool (act), reads the result (observe), then decides again — repeat until done or a limit hits. <strong>State:</strong> everything the agent must remember between steps: message history, tool results, counters, flags, intermediate drafts.</p>
+<p>Hand-rolling this loop with ad-hoc variables is the classic failure mode: state is lost on crashes, you cannot pause for approval, and debugging means reading logs after the fact. LangGraph makes the loop a graph edge ("if the model asked for a tool, go to the tools node, then back to the model") and state a typed, checkpointed object — every step is recorded, and the run can be inspected, replayed, or resumed.</p>
+<h2>Core concepts</h2>
+<div class="grid">
+<div class="card"><h3>Nodes</h3><p>Plain functions that receive the current state and return a partial update. One node = one step: call the model, run a tool, validate output, summarize.</p></div>
+<div class="card"><h3>Edges</h3><p>Transitions between nodes. Normal edges always go to the same next node; <strong>conditional edges</strong> run a router function on the state to pick the next node — where branching and loops live. <code>START</code> and <code>END</code> mark entry and exit.</p></div>
+<div class="card"><h3>State &amp; reducers</h3><p>A typed schema (e.g. <code>TypedDict</code>) defines state fields. Each field can have a <strong>reducer</strong> merging updates — e.g. append to the message list instead of overwriting it.</p></div>
+<div class="card"><h3>Checkpointer</h3><p>Persists state after every step, keyed by <code>thread_id</code>: memory across turns, crash recovery, time-travel debugging, pause/resume. In-memory for dev, SQLite/Postgres for production.</p></div>
+<div class="card"><h3>Human-in-the-loop</h3><p><code>interrupt()</code> pauses mid-run and surfaces a payload to approve, edit, or reject; <code>Command(resume=...)</code> continues from the exact checkpoint. Essential before irreversible actions: sending, paying, deleting.</p></div>
+<div class="card"><h3>Streaming</h3><p>Stream state updates, node events, or tokens as they happen, so UIs show progress instead of a spinner.</p></div>
+</div>
+<h2>Minimal code</h2>
+<p>A two-node agent loop in Python: model node + tools node, conditional edge decides loop or finish.</p>
+<pre><code>from typing import Annotated, TypedDict
+from langgraph.graph import StateGraph, START, END
+from langgraph.graph.message import add_messages
+from langgraph.checkpoint.memory import InMemorySaver
+
+class State(TypedDict):
+    messages: Annotated[list, add_messages]
+
+def call_model(state: State):
+    return {"messages": [llm.invoke(state["messages"])]}
+
+def run_tools(state: State):
+    last = state["messages"][-1]
+    return {"messages": [execute(tc) for tc in last.tool_calls]}
+
+def route(state: State):
+    return "tools" if state["messages"][-1].tool_calls else END
+
+graph = StateGraph(State)
+graph.add_node("model", call_model)
+graph.add_node("tools", run_tools)
+graph.add_edge(START, "model")
+graph.add_conditional_edges("model", route)
+graph.add_edge("tools", "model")
+app = graph.compile(checkpointer=InMemorySaver())
+result = app.invoke(
+    {"messages": [("user", "Weather in Boise?")]},
+    config={"configurable": {"thread_id": "demo-1"}})</code></pre>
+<p>For approval, call <code>interrupt({"question": "Send this email?"})</code> in a node; resume with <code>app.invoke(Command(resume="yes"), config)</code>. Always cap the loop with a step/recursion limit.</p>
+<h2>Test scenarios</h2>
+<table>
+<tr><th>Scenario</th><th>What to verify</th></tr>
+<tr><td>Happy path</td><td>One tool call: model → tools → model → END, correct answer, state holds every message.</td></tr>
+<tr><td>No tool needed</td><td>Router sends model straight to END; tools node never runs.</td></tr>
+<tr><td>Loop limit</td><td>Model keeps calling a failing tool: run stops at the step limit, not forever.</td></tr>
+<tr><td>Tool failure</td><td>Error is captured into state as an observation, not a crashed run.</td></tr>
+<tr><td>Checkpoint &amp; resume</td><td>Kill mid-run, restart with same <code>thread_id</code>: resumes without redoing completed steps.</td></tr>
+<tr><td>Human-in-the-loop</td><td><code>interrupt()</code> pauses before a sensitive action; approve resumes, reject/edit changes outcome; nothing runs before approval.</td></tr>
+<tr><td>State merging</td><td>Repeated updates append via reducers rather than overwriting history.</td></tr>
+<tr><td>Thread isolation</td><td>Different <code>thread_id</code> values never see each other's state.</td></tr>
+</table>
+<h2>Priority vs LangChain and LangSmith</h2>
+<table>
+<tr><th>Tool</th><th>Role</th><th>Priority</th></tr>
+<tr><td><strong>LangGraph</strong></td><td>Runtime: graph execution, state, persistence, human-in-the-loop.</td><td><strong>1 — learn first</strong> for agents; control flow, reliability, resumability. Works with or without the rest of the stack.</td></tr>
+<tr><td><strong>LangChain</strong></td><td>Components: model/tool integrations, retrievers, prompt/document utilities.</td><td><strong>2 — use selectively</strong> for integrations/prototypes; plain functions in LangGraph nodes age better than deep abstraction dependence.</td></tr>
+<tr><td><strong>LangSmith</strong></td><td>Observability: tracing, evaluation, datasets.</td><td><strong>3 — add when shipping</strong>; essential for debugging/evals in production, observes LangGraph runs natively.</td></tr>
+</table>
+<p><strong>Verdict:</strong> LangGraph for the skeleton, LangChain pieces only where an integration saves real time, LangSmith when you need production debugging and evals. LangGraph = how it runs, LangChain = parts bin, LangSmith = flight recorder.</p>
+</main>
+<p class="foot" id="visitor-count">Visitors to this page: …</p>
+<script>
+var USERS={"admin":"change-me","view":"view"};
+var gate=document.getElementById("gate"),app=document.getElementById("app");
+function showApp(){gate.style.display="none";app.hidden=false;}
+if(localStorage.getItem("smai-user"))showApp();
+document.getElementById("show").addEventListener("change",function(e){document.getElementById("pass").type=e.target.checked?"text":"password";});
+function login(){var u=document.getElementById("user").value.trim(),p=document.getElementById("pass").value.trim();if(USERS[u]&&USERS[u]===p){localStorage.setItem("smai-user",u);document.getElementById("err").style.display="none";showApp();}else{document.getElementById("err").style.display="block";}}
+document.getElementById("login").addEventListener("click",login);
+document.getElementById("pass").addEventListener("keydown",function(e){if(e.key==="Enter")login();});
+document.getElementById("logout").addEventListener("click",function(){try{localStorage.removeItem("smai-user");localStorage.removeItem("smai-dash");}catch(e){}location.reload();});
+function applyTheme(t){document.body.classList.toggle("light",t==="light");document.getElementById("themeBtn").textContent=t==="light"?"☀":"☾";}
+applyTheme(localStorage.getItem("smai-theme")||"dark");
+document.getElementById("themeBtn").addEventListener("click",function(){var t=document.body.classList.contains("light")?"dark":"light";try{localStorage.setItem("smai-theme",t);}catch(e){}applyTheme(t);});
+</script>
+<script>
+(async function(){
+var SB="https://czfyzzzpjcedjpddmtag.supabase.co";
+var KEY="sb_publishable_7_iOOa79lG4C0jOoeKjACQ_c2YyouPa";
+var page=location.pathname;var loc={};
+try{var r=await fetch("https://ipapi.co/json/");if(r.ok){var d=await r.json();loc={ip:d.ip,city:d.city,region:d.region,country:d.country_name};}}catch(e){}
+if(!loc.ip){try{var r2=await fetch("https://ipwho.is/");if(r2.ok){var d2=await r2.json();loc={ip:d2.ip,city:d2.city,region:d2.region,country:d2.country};}}catch(e){}}
+try{await fetch(SB+"/rest/v1/smai_visits",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({smai_user:localStorage.getItem("smai-user")||"guest",page:page,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||"",city:loc.city||null,region:loc.region||null,country:loc.country||null,ip:loc.ip||null})});}catch(e){}
+try{var c=await fetch(SB+"/rest/v1/rpc/smai_visit_count",{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify({p:page})});if(c.ok){var n=await c.json();var el=document.getElementById("visitor-count");if(el)el.textContent="Visitors to this page: "+n;}}catch(e){}
+})();
+</script>
+</body>
+</html>
